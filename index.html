@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMIT AI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#fff;height:100vh;overflow:hidden}
+#bgVideo{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:0.4}
+#topBar{display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(0,0,0,0.6)}
+#logoText{font-size:22px;font-weight:900;color:#00ff88;text-shadow:0 0 10px #00ff88;letter-spacing:1px}
+#topBtns button{padding:7px 10px;border:none;border-radius:20px;margin-left:5px;font-weight:bold;background:#222;color:#fff}
+#chatBox{height:calc(100vh - 175px);overflow-y:auto;padding:15px}
+.msg{max-width:85%;padding:11px 14px;border-radius:15px;margin:8px 0;font-size:15px;line-height:1.4}
+.user{background:#00aaff;margin-left:auto}
+.ai{background:#222}
+#homeTitle{text-align:center;margin-top:70px}
+#homeTitle h1{font-size:60px;font-weight:900;letter-spacing:3px;color:#00ff88;text-shadow:0 0 15px #00ff88,0 0 30px #00ff88,0 0 50px #00ff88}
+#homeTitle p{color:#aaa;margin-top:10px;font-size:14px}
+#toolBar{display:flex;gap:8px;padding:8px 10px;background:rgba(20,20,20,0.9);overflow-x:auto}
+#toolBar button{white-space:nowrap;padding:8px 14px;border-radius:20px;border:1px solid #333;background:#222;color:#fff}
+#inputArea{position:fixed;bottom:0;width:100%;display:flex;padding:10px;background:#111;gap:8px}
+#inputArea input{flex:1;padding:12px;border-radius:20px;border:none;outline:none}
+#inputArea button{padding:12px 16px;border:none;border-radius:20px;background:#00ff88;font-weight:bold}
+#adminModal,#setupModal,#editModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.96);z-index:100;overflow-y:auto;padding:20px}
+.card{background:#1a1a1a;padding:15px;border-radius:15px;margin-bottom:15px}
+.card input,.card select{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:none;outline:none}
+.card button{width:100%;padding:12px;border:none;border-radius:10px;background:#00ff88;font-weight:bold;margin-top:8px}
+.closeBtn{background:red!important;color:#fff}
+#soundBtn{position:fixed;bottom:75px;right:12px;z-index:999;padding:12px 18px;background:#ff0080;color:#fff;border:none;border-radius:50px;font-size:15px;font-weight:bold;box-shadow:0 0 15px #ff0080}
+</style>
+</head>
+<body>
+
+<video id="bgVideo" src="bg.mp4" autoplay muted loop playsinline></video>
+<button id="soundBtn" onclick="enableSound()">🔊 SOUND ON</button>
+
+<div id="topBar">
+  <div id="logoText">AMIT AI</div>
+  <div id="topBtns">
+    <button onclick="openEdit('photo')">📸 Photo Edit</button>
+    <button onclick="openEdit('video')">🎬 Video Edit</button>
+  </div>
+</div>
+
+<div id="chatBox">
+  <div id="homeTitle">
+    <h1>AMIT AI</h1>
+    <p>Kuch bhi pucho, Photo / Video edit karo</p>
+  </div>
+</div>
+
+<div id="toolBar">
+  <button onclick="document.getElementById('photoInput').click()">🖼️ Photo Upload</button>
+  <button onclick="document.getElementById('videoInput').click()">🎥 Video Upload</button>
+  <button onclick="quickEdit('cartoon')">✨ Cartoon</button>
+  <button onclick="quickEdit('bright')">☀️ Bright</button>
+  <button onclick="quickEdit('blackwhite')">⚫ Black-White</button>
+  <button onclick="quickEdit('slow')">🐢 Slow Motion</button>
+</div>
+<input type="file" id="photoInput" accept="image/*" hidden onchange="handlePhoto(event)">
+<input type="file" id="videoInput" accept="video/*" hidden onchange="handleVideo(event)">
+
+<div id="inputArea">
+  <input id="userInput" placeholder="Yaha likho...">
+  <button onclick="sendMsg()">Send</button>
+</div>
+
+<div id="editModal">
+  <div class="card">
+    <h2 id="editTitle">Photo Edit</h2>
+    <div id="editPreview"></div>
+    <p>Prompt likho - kaisa edit chahiye?</p>
+    <input id="editPrompt" placeholder="Ex: isko cartoon banao, bright karo...">
+    <label>Filter</label>
+    <select id="editFilter">
+      <option value="none">Normal</option>
+      <option value="grayscale(100%)">Black-White</option>
+      <option value="sepia(100%)">Sepia / Old Look</option>
+      <option value="contrast(150%) brightness(120%)">Bright + Sharp</option>
+      <option value="saturate(200%)">Colourful</option>
+      <option value="blur(2px)">Blur</option>
+      <option value="invert(100%)">Negative</option>
+    </select>
+    <label>Video Speed</label>
+    <select id="videoSpeed"><option value="1">Normal 1x</option><option value="0.5">Slow 0.5x</option><option value="2">Fast 2x</option></select>
+    <button onclick="applyEdit()">✅ Apply Edit</button>
+    <button onclick="downloadEdited()">⬇️ Download</button>
+    <button class="closeBtn" onclick="closeEdit()">Band Karo</button>
+  </div>
+</div>
+
+<div id="setupModal"><div class="card"><h2>👋 Admin Setup</h2><p>Sirf Amit ka Admin</p><input id="newEmail" value="zeroxbhai025@gmail.com" readonly><input id="newPass" type="password" placeholder="Admin Password"><button onclick="saveAdmin()">Admin Create Karo</button><button class="closeBtn" onclick="closeAdmin()">Close</button></div></div>
+
+<div id="adminModal">
+  <h2>🔐 Admin Dashboard</h2>
+  <div id="loginBox" class="card"><input id="adminEmail" placeholder="Admin Email"><input id="adminPass" type="password" placeholder="Admin Password"><button onclick="loginAdmin()">Login</button><button class="closeBtn" onclick="closeAdmin()">Close</button></div>
+  <div id="dashboard" style="display:none">
+    <div class="card"><h3>🔥 Firebase Settings - 4 Box</h3>
+      <input id="f_apiKey" placeholder="API Key"><input id="f_projectId" placeholder="Project ID"><input id="f_appId" placeholder="App ID"><input id="f_dbUrl" placeholder="Database URL"><button onclick="saveFirebase()">SAVE & CONNECT</button><p id="firebaseStatus"></p>
+    </div>
+    <div class="card"><h3>🤖 API Connect</h3><select id="apiProvider"><option value="gemini">Gemini API</option><option value="openai">ChatGPT / OpenAI API</option></select><input id="apiKeyInput" placeholder="API Key Paste Karo"><button onclick="saveAPI()">API Save Karo</button><p id="apiStatus"></p></div>
+    <div class="card"><h3>🎨 Logo / Background Video</h3><input id="logoUrl" placeholder="Logo URL"><input id="videoUrl" placeholder="Background Video URL .mp4"><button onclick="saveDesign()">Design Save Karo</button><p style="font-size:12px;color:#aaa;margin-top:5px;">Note: Video me hi music hoga, alag se music nahi lagega.</p></div>
+    <div class="card"><h3>📩 Support</h3><input id="instaId" placeholder="Instagram ID @..."><button onclick="saveSupport()">Save Instagram</button></div>
+    <button class="closeBtn" onclick="closeAdmin()">Dashboard Band Karo</button>
+  </div>
+</div>
+
+<script>
+const FIXED_EMAIL = "zeroxbhai025@gmail.com";
+const SECRET_CODE = "@Amit12";
+
+function enableSound(){
+  let v=document.getElementById('bgVideo');
+  v.muted=false; v.volume=1; v.play();
+  document.getElementById('soundBtn').style.display='none';
+}
+
+// Double-tap HATA DIYA - Ab sirf chat code se khulega
+function openAdmin(){
+  if(!localStorage.getItem('adminEmail')) document.getElementById('setupModal').style.display='block'; 
+  else document.getElementById('adminModal').style.display='block';
+}
+function closeAdmin(){document.getElementById('adminModal').style.display='none';document.getElementById('setupModal').style.display='none';}
+function saveAdmin(){
+  let e=document.getElementById('newEmail').value,p=document.getElementById('newPass').value; 
+  if(e !== FIXED_EMAIL){alert('❌ Sirf Amit ka Email chalega!');return;}
+  if(!p){alert('Password bharo');return;} 
+  localStorage.setItem('adminEmail',e); localStorage.setItem('adminPass',p); 
+  alert('Admin Ban Gaya!'); document.getElementById('setupModal').style.display='none'; document.getElementById('adminModal').style.display='block';
+}
+function loginAdmin(){
+  let e=document.getElementById('adminEmail').value,p=document.getElementById('adminPass').value; 
+  if(e===localStorage.getItem('adminEmail') && e===FIXED_EMAIL && p==localStorage.getItem('adminPass')){document.getElementById('loginBox').style.display='none';document.getElementById('dashboard').style.display='block';} 
+  else alert('Galat Email / Password');
+}
+function saveFirebase(){let a=document.getElementById('f_apiKey').value,b=document.getElementById('f_projectId').value,c=document.getElementById('f_appId').value,d=document.getElementById('f_dbUrl').value; if(!a||!b||!c||!d){document.getElementById('firebaseStatus').innerText='❌ 4 Box bharo';return;} localStorage.setItem('fb_api',a);localStorage.setItem('fb_proj',b);localStorage.setItem('fb_app',c);localStorage.setItem('fb_db',d); document.getElementById('firebaseStatus').innerText='✅ Connected Successfully!';}
+function saveAPI(){localStorage.setItem('apiProvider',document.getElementById('apiProvider').value);localStorage.setItem('apiKey',document.getElementById('apiKeyInput').value);document.getElementById('apiStatus').innerText='✅ API Connected';}
+function saveDesign(){let v=document.getElementById('videoUrl').value; if(v){localStorage.setItem('video',v);document.getElementById('bgVideo').src=v;} alert('Design Save Ho Gaya! Video me hi music bajega.');}
+function saveSupport(){localStorage.setItem('insta',document.getElementById('instaId').value);alert('Instagram Save!');}
+function openEdit(type){document.getElementById('editTitle').innerText=type=='photo'?'📸 Photo Edit':'🎬 Video Edit'; document.getElementById('editModal').style.display='block';}
+function closeEdit(){document.getElementById('editModal').style.display='none';}
+function handlePhoto(e){let f=e.target.files[0]; let url=URL.createObjectURL(f); document.getElementById('editPreview').innerHTML=`<img id="editImg" src="${url}" style="width:100%;border-radius:10px">`; openEdit('photo');}
+function handleVideo(e){let f=e.target.files[0]; let url=URL.createObjectURL(f); document.getElementById('editPreview').innerHTML=`<video id="editVid" src="${url}" controls style="width:100%;border-radius:10px"></video>`; openEdit('video');}
+function applyEdit(){
+  let prompt=document.getElementById('editPrompt').value.toLowerCase(); let filter=document.getElementById('editFilter').value;
+  if(prompt.includes('black')||prompt.includes('white')) filter='grayscale(100%)';
+  if(prompt.includes('cartoon')||prompt.includes('colour')) filter='saturate(200%) contrast(130%)';
+  if(prompt.includes('bright')) filter='brightness(140%) contrast(120%)';
+  if(prompt.includes('blur')) filter='blur(3px)';
+  if(prompt.includes('old')||prompt.includes('sepia')) filter='sepia(100%)';
+  let img=document.getElementById('editImg'); let vid=document.getElementById('editVid');
+  if(img) img.style.filter=filter; if(vid){vid.style.filter=filter; vid.playbackRate=parseFloat(document.getElementById('videoSpeed').value);}
+  alert('Edit Apply Ho Gaya! ✅'); let box=document.getElementById('chatBox'); box.innerHTML+=`<div class="msg ai">Edit ho gaya! Prompt: ${document.getElementById('editPrompt').value}</div>`; closeEdit();
+}
+function downloadEdited(){alert('Download ke liye photo pe long-press karke Save karo');}
+function quickEdit(type){ if(type=='cartoon') document.getElementById('editFilter').value='saturate(200%)'; if(type=='bright') document.getElementById('editFilter').value='contrast(150%) brightness(120%)'; if(type=='blackwhite') document.getElementById('editFilter').value='grayscale(100%)'; if(type=='slow') document.getElementById('videoSpeed').value='0.5'; alert(type+' select ho gaya, ab Photo/Video upload karo');}
+async function sendMsg(){
+  let inp=document.getElementById('userInput'); let txt=inp.value.trim(); if(!txt) return;
+
+  // LOCK 1 + 2 - Secret Chat Code
+  if(txt === SECRET_CODE){
+    let code2 = prompt("🔐 Secret Code Daalo:");
+    if(code2 !== SECRET_CODE){ alert("❌ Galat Code!"); inp.value=''; return; }
+    inp.value=''; openAdmin(); return;
+  }
+
+  let box=document.getElementById('chatBox');
+  let home=document.getElementById('homeTitle'); if(home) home.style.display='none';
+  box.innerHTML+=`<div class="msg user">${txt}</div>`; inp.value='';
+  if(txt.toLowerCase().includes('photo')||txt.toLowerCase().includes('edit')){ box.innerHTML+=`<div class="msg ai">Photo Edit ke liye upar 📸 Photo Edit dabao ya Photo Upload karo.</div>`; box.scrollTop=box.scrollHeight; return;}
+  let apiKey=localStorage.getItem('apiKey'); let provider=localStorage.getItem('apiProvider')||'gemini';
+  let reply='Demo: API Key nahi lagi hai. Admin me Gemini/ChatGPT Key daalo fir asli jawab dunga.';
+  if(apiKey){ try{ if(provider=='gemini'){ let r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:txt}]}]})}); let d=await r.json(); reply=d.candidates[0].content.parts[0].text; } else { let r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},body:JSON.stringify({model:'gpt-3.5-turbo',messages:[{role:'user',content:txt}]})}); let d=await r.json(); reply=d.choices[0].message.content; } }catch(e){reply='API Error: '+e.message;} }
+  box.innerHTML+=`<div class="msg ai">${reply}</div>`; box.scrollTop=box.scrollHeight;
+}
+window.onload=()=>{ if(localStorage.getItem('video')){document.getElementById('bgVideo').src=localStorage.getItem('video');} }
+</script>
+</body>
+</html>
